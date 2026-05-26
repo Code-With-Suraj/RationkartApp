@@ -3,27 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RationKart — Smart Grocery Request Management</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>">
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <title>RationKart — Grocery Request Management</title>
+  <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/3081/3081559.png">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --green: #2d7a3a;
-      --green-light: #3ea64e;
-      --green-pale: #e8f5ea;
-      --orange: #e8621a;
-      --cream: #fdf8f0;
-      --dark: #1a1a1a;
-      --mid: #4a4a4a;
-      --border: #d4e8d6;
-    }
-
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green: #16a34a;
+      --green-light: #22c55e;
+      --green-pale: #dcfce7;
+      --amber: #f59e0b;
+      --bg: #f0fdf4;
+      --text: #14532d;
+      --muted: #6b7280;
+    }
 
     body {
       font-family: 'DM Sans', sans-serif;
-      background: var(--cream);
-      color: var(--dark);
+      background: var(--bg);
       overflow: hidden;
     }
 
@@ -31,13 +29,13 @@
     #loader {
       position: fixed;
       inset: 0;
-      background: var(--cream);
-      z-index: 9999;
+      background: #ffffff;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 0;
+      z-index: 9999;
+      gap: 28px;
       transition: opacity 0.5s ease;
     }
 
@@ -45,49 +43,46 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 40px;
-      animation: fadeUp 0.6s ease both;
     }
 
     .loader-icon {
-      width: 52px;
-      height: 52px;
+      width: 44px;
+      height: 44px;
       background: var(--green);
-      border-radius: 14px;
+      border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 26px;
+      font-size: 22px;
     }
 
     .loader-name {
       font-family: 'Syne', sans-serif;
-      font-size: 28px;
+      font-size: 26px;
       font-weight: 800;
-      color: var(--green);
+      color: var(--text);
       letter-spacing: -0.5px;
     }
 
     .loader-name span {
-      color: var(--orange);
+      color: var(--green);
     }
 
-    /* Progress bar style loader */
-    .progress-track {
+    /* Track bar */
+    .track {
       width: 220px;
-      height: 3px;
-      background: var(--border);
-      border-radius: 99px;
+      height: 4px;
+      background: var(--green-pale);
+      border-radius: 999px;
       overflow: hidden;
-      animation: fadeUp 0.6s 0.2s ease both;
     }
 
-    .progress-fill {
+    .bar {
       height: 100%;
-      background: linear-gradient(90deg, var(--green), var(--orange));
-      border-radius: 99px;
       width: 0%;
-      animation: fillBar 2.2s ease-in-out forwards;
+      background: linear-gradient(90deg, var(--green), var(--green-light));
+      border-radius: 999px;
+      animation: fillBar 2.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
     }
 
     @keyframes fillBar {
@@ -97,541 +92,58 @@
       100% { width: 100%; }
     }
 
-    .loader-status {
-      margin-top: 14px;
+    .loader-sub {
       font-size: 13px;
-      color: var(--mid);
+      color: var(--muted);
       letter-spacing: 0.3px;
-      animation: fadeUp 0.6s 0.3s ease both;
-    }
-
-    /* Decorative dots */
-    .loader-dots {
-      display: flex;
-      gap: 6px;
-      margin-top: 28px;
-      animation: fadeUp 0.6s 0.4s ease both;
-    }
-
-    .loader-dots span {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--border);
-    }
-
-    .loader-dots span:nth-child(1) { animation: dotBlink 1.2s 0s infinite; }
-    .loader-dots span:nth-child(2) { animation: dotBlink 1.2s 0.2s infinite; }
-    .loader-dots span:nth-child(3) { animation: dotBlink 1.2s 0.4s infinite; }
-
-    @keyframes dotBlink {
-      0%, 100% { background: var(--border); }
-      50% { background: var(--green); }
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(12px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ===== MAIN CONTENT (behind loader) ===== */
-    #app {
-      opacity: 0;
-      transition: opacity 0.5s ease;
-    }
-
-    #app.visible { opacity: 1; }
-
-    /* Top bar */
-    .topbar {
-      height: 56px;
-      background: #fff;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 28px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-    }
-
-    .brand-icon {
-      width: 34px;
-      height: 34px;
-      background: var(--green);
-      border-radius: 9px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 17px;
-    }
-
-    .brand-name {
-      font-family: 'Syne', sans-serif;
-      font-weight: 800;
-      font-size: 18px;
-      color: var(--green);
-      letter-spacing: -0.3px;
-    }
-
-    .brand-name span { color: var(--orange); }
-
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .pill-tag {
-      font-size: 11px;
-      font-weight: 500;
-      padding: 4px 10px;
-      border-radius: 99px;
-      background: var(--green-pale);
-      color: var(--green);
-      border: 1px solid var(--border);
-    }
-
-    .btn-demo {
-      background: var(--orange);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 16px;
-      font-size: 13px;
-      font-weight: 500;
-      font-family: 'DM Sans', sans-serif;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    .btn-demo:hover { background: #cf5516; }
-
-    /* ===== Hero ===== */
-    .hero {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      min-height: calc(100vh - 56px);
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 60px 28px 40px;
-      gap: 60px;
-      align-items: center;
-    }
-
-    .hero-left {}
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--green);
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      margin-bottom: 20px;
-      background: var(--green-pale);
-      border: 1px solid var(--border);
-      padding: 5px 12px;
-      border-radius: 99px;
-    }
-
-    .hero-h1 {
-      font-family: 'Syne', sans-serif;
-      font-size: clamp(32px, 4vw, 52px);
-      font-weight: 800;
-      line-height: 1.1;
-      color: var(--dark);
-      letter-spacing: -1px;
-      margin-bottom: 20px;
-    }
-
-    .hero-h1 .accent { color: var(--green); }
-    .hero-h1 .orange { color: var(--orange); }
-
-    .hero-sub {
-      font-size: 16px;
-      line-height: 1.65;
-      color: var(--mid);
-      max-width: 480px;
-      margin-bottom: 32px;
-    }
-
-    .hero-cta-row {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .btn-primary {
-      background: var(--green);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 13px 24px;
-      font-size: 14px;
-      font-weight: 500;
-      font-family: 'DM Sans', sans-serif;
-      cursor: pointer;
-      transition: background 0.2s, transform 0.15s;
-    }
-
-    .btn-primary:hover { background: var(--green-light); transform: translateY(-1px); }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--mid);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 13px 24px;
-      font-size: 14px;
-      font-weight: 500;
-      font-family: 'DM Sans', sans-serif;
-      cursor: pointer;
-      transition: border-color 0.2s, color 0.2s;
-    }
-
-    .btn-ghost:hover { border-color: var(--green); color: var(--green); }
-
-    /* Stats row */
-    .stats-row {
-      display: flex;
-      gap: 24px;
-      margin-top: 40px;
-      padding-top: 32px;
-      border-top: 1px solid var(--border);
-    }
-
-    .stat { }
-
-    .stat-num {
-      font-family: 'Syne', sans-serif;
-      font-size: 26px;
-      font-weight: 800;
-      color: var(--green);
-      line-height: 1;
-    }
-
-    .stat-label {
-      font-size: 12px;
-      color: var(--mid);
-      margin-top: 4px;
-    }
-
-    /* Right side — mock app card */
-    .hero-right {
-      position: relative;
-    }
-
-    .mock-card {
-      background: #fff;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      box-shadow: 0 8px 40px rgba(45,122,58,0.08), 0 2px 8px rgba(0,0,0,0.04);
-      overflow: hidden;
-    }
-
-    .mock-header {
-      background: var(--green);
-      padding: 14px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .mock-header-title {
-      font-family: 'Syne', sans-serif;
-      font-weight: 700;
-      font-size: 14px;
-      color: #fff;
-    }
-
-    .mock-badge {
-      background: rgba(255,255,255,0.2);
-      color: #fff;
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 99px;
-    }
-
-    .mock-body { padding: 16px; }
-
-    .mock-row {
-      display: grid;
-      grid-template-columns: 1fr auto auto auto;
-      gap: 10px;
-      align-items: center;
-      padding: 10px 12px;
-      border-radius: 8px;
-      margin-bottom: 6px;
-      background: var(--cream);
-      font-size: 13px;
-      animation: slideIn 0.4s ease both;
-    }
-
-    .mock-row:nth-child(1) { animation-delay: 0.1s; }
-    .mock-row:nth-child(2) { animation-delay: 0.2s; }
-    .mock-row:nth-child(3) { animation-delay: 0.3s; }
-    .mock-row:nth-child(4) { animation-delay: 0.4s; }
-
-    @keyframes slideIn {
-      from { opacity: 0; transform: translateX(10px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
-
-    .mock-item { font-weight: 500; color: var(--dark); }
-    .mock-qty { color: var(--mid); font-size: 12px; }
-
-    .badge {
-      font-size: 10px;
-      padding: 3px 7px;
-      border-radius: 99px;
-      font-weight: 500;
-    }
-
-    .badge-urgent { background: #fff0e8; color: var(--orange); }
-    .badge-normal { background: var(--green-pale); color: var(--green); }
-
-    .mock-status {
-      font-size: 10px;
-      padding: 3px 7px;
-      border-radius: 99px;
-      font-weight: 500;
-    }
-    .s-approved { background: #e8f5ea; color: #2d7a3a; }
-    .s-pending  { background: #fff8e1; color: #b07d00; }
-    .s-partial  { background: #e8f0ff; color: #3456c8; }
-    .s-denied   { background: #fdecea; color: #c0392b; }
-
-    .mock-footer {
-      border-top: 1px solid var(--border);
-      padding: 12px 16px;
-      display: flex;
-      gap: 10px;
-    }
-
-    .mock-stat-chip {
-      flex: 1;
-      text-align: center;
-      padding: 8px;
-      border-radius: 8px;
-      background: var(--green-pale);
-      font-size: 11px;
-    }
-
-    .mock-stat-chip strong {
-      display: block;
-      font-family: 'Syne', sans-serif;
-      font-size: 16px;
-      color: var(--green);
-    }
-
-    /* Floating WhatsApp chaos card */
-    .chaos-card {
-      position: absolute;
-      bottom: -20px;
-      left: -30px;
-      background: #fff;
-      border: 1px solid #ffe0cc;
-      border-radius: 12px;
-      padding: 12px 16px;
-      font-size: 12px;
-      color: var(--mid);
-      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-      max-width: 200px;
-      line-height: 1.5;
-    }
-
-    .chaos-card::before {
-      content: "❌ WhatsApp se pehle";
-      display: block;
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--orange);
-      margin-bottom: 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
     }
 
     /* ===== IFRAME ===== */
-    .iframe-wrap {
-      display: none;
+    .iframe-container {
       width: 100%;
-      height: calc(100vh - 56px);
+      height: 100vh;
     }
 
-    .iframe-wrap iframe {
+    iframe {
       width: 100%;
       height: 100%;
       border: none;
-    }
-
-    @media (max-width: 768px) {
-      .hero { grid-template-columns: 1fr; padding: 32px 20px; gap: 36px; }
-      .chaos-card { display: none; }
-      .hero-right { order: -1; }
-      .stats-row { gap: 16px; }
+      display: block;
     }
   </style>
 </head>
 <body>
 
-  <!-- LOADER -->
+  <!-- Loader -->
   <div id="loader">
     <div class="loader-brand">
       <div class="loader-icon">🛒</div>
       <div class="loader-name">Ration<span>Kart</span></div>
     </div>
-    <div class="progress-track">
-      <div class="progress-fill"></div>
+    <div class="track">
+      <div class="bar"></div>
     </div>
-    <div class="loader-status">Aapka dashboard load ho raha hai...</div>
-    <div class="loader-dots">
-      <span></span><span></span><span></span>
-    </div>
+    <div class="loader-sub">Grocery Request Management System</div>
   </div>
 
-  <!-- MAIN APP -->
-  <div id="app">
-
-    <!-- Top Bar -->
-    <nav class="topbar">
-      <a class="brand" href="#">
-        <div class="brand-icon">🛒</div>
-        <div class="brand-name">Ration<span>Kart</span></div>
-      </a>
-      <div class="topbar-right">
-        <span class="pill-tag">Google Ecosystem</span>
-        <button class="btn-demo" onclick="launchApp()">App Launch करें →</button>
-      </div>
-    </nav>
-
-    <!-- Hero Section -->
-    <section class="hero">
-      <div class="hero-left">
-        <div class="eyebrow">🛒 Smart Grocery Management</div>
-        <h1 class="hero-h1">
-          WhatsApp chaos <span class="orange">khatam.</span><br>
-          Stock control <span class="accent">shuru.</span>
-        </h1>
-        <p class="hero-sub">
-          12 sites. 3 managers. Sab kuch ek WhatsApp group mein — yeh Indian SMB ki daily reality thi. 
-          Ab nahi. RationKart ek complete grocery request system hai — built on Google Sheets, 
-          bina kisi ERP ke, bina ₹15,000/month ke.
-        </p>
-        <div class="hero-cta-row">
-          <button class="btn-primary" onclick="launchApp()">Dashboard Open करें</button>
-          <button class="btn-ghost" onclick="window.open('https://surajdx.com','_blank')">surajdx.com →</button>
-        </div>
-        <div class="stats-row">
-          <div class="stat">
-            <div class="stat-num">4h→20m</div>
-            <div class="stat-label">Request processing time</div>
-          </div>
-          <div class="stat">
-            <div class="stat-num">12</div>
-            <div class="stat-label">Sites managed</div>
-          </div>
-          <div class="stat">
-            <div class="stat-num">₹0</div>
-            <div class="stat-label">Monthly SaaS fees</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="hero-right">
-        <div class="mock-card">
-          <div class="mock-header">
-            <div class="mock-header-title">📋 Manager Review Panel</div>
-            <div class="mock-badge">Site: Delhi-3</div>
-          </div>
-          <div class="mock-body">
-            <div class="mock-row">
-              <span class="mock-item">Chawal</span>
-              <span class="mock-qty">50 kg</span>
-              <span class="badge badge-urgent">Urgent</span>
-              <span class="mock-status s-approved">✓ Approved</span>
-            </div>
-            <div class="mock-row">
-              <span class="mock-item">Dal Chana</span>
-              <span class="mock-qty">30 kg</span>
-              <span class="badge badge-normal">Normal</span>
-              <span class="mock-status s-partial">~ Partial</span>
-            </div>
-            <div class="mock-row">
-              <span class="mock-item">Sarson Tel</span>
-              <span class="mock-qty">10 L</span>
-              <span class="badge badge-urgent">Urgent</span>
-              <span class="mock-status s-pending">⏳ Pending</span>
-            </div>
-            <div class="mock-row">
-              <span class="mock-item">Aata</span>
-              <span class="mock-qty">25 kg</span>
-              <span class="badge badge-normal">Normal</span>
-              <span class="mock-status s-denied">✗ Denied</span>
-            </div>
-          </div>
-          <div class="mock-footer">
-            <div class="mock-stat-chip"><strong>18</strong>Requests</div>
-            <div class="mock-stat-chip"><strong>12</strong>Approved</div>
-            <div class="mock-stat-chip"><strong>3</strong>Pending</div>
-          </div>
-        </div>
-
-        <!-- WhatsApp chaos card -->
-        <div class="chaos-card">
-          "Bhai manager ne dekha hi nahi... 4 ghante se pending hai, urgent tha 😤"
-        </div>
-      </div>
-    </section>
-
-    <!-- Hidden iframe section -->
-    <div class="iframe-wrap" id="iframeWrap">
-      <iframe 
-        id="appFrame"
-        src="about:blank"
-        loading="lazy">
-      </iframe>
-    </div>
-
+  <!-- App -->
+  <div class="iframe-container">
+    <iframe
+      src="https://script.google.com/macros/s/AKfycbzb68S_w10IxPtCE-xvDkiwqxvWwNsj5jlurnX1bZUBlDBAQtUMLuM-w3lUxBIUZ206/exec"
+      onload="hideLoader()"
+      loading="lazy">
+    </iframe>
   </div>
 
   <script>
-    // Hide loader after page ready
-    window.addEventListener('load', () => {
-      setTimeout(() => {
-        const loader = document.getElementById('loader');
-        const app = document.getElementById('app');
-        loader.style.opacity = '0';
-        setTimeout(() => {
-          loader.style.display = 'none';
-          app.classList.add('visible');
-        }, 500);
-      }, 2400); // Let progress bar finish
-    });
-
-    // Launch app in iframe
-    function launchApp() {
-      const hero = document.querySelector('.hero');
-      const iframeWrap = document.getElementById('iframeWrap');
-      const frame = document.getElementById('appFrame');
-
-      // Replace with your actual GAS URL
-      frame.src = "https://script.google.com/macros/s/AKfycbzb68S_w10IxPtCE-xvDkiwqxvWwNsj5jlurnX1bZUBlDBAQtUMLuM-w3lUxBIUZ206/exec";
-
-      hero.style.display = 'none';
-      iframeWrap.style.display = 'block';
+    function hideLoader() {
+      const loader = document.getElementById("loader");
+      loader.style.opacity = "0";
+      setTimeout(() => loader.style.display = "none", 500);
     }
+
+    // Fallback: agar iframe onload fire na kare
+    setTimeout(hideLoader, 8000);
   </script>
 </body>
 </html>
