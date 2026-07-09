@@ -4,16 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RationKart — Grocery Request Management</title>
+
   <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/3081/3081559.png">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     :root {
       --green: #16a34a;
       --green-light: #22c55e;
       --green-pale: #dcfce7;
-      --amber: #f59e0b;
       --bg: #f0fdf4;
       --text: #14532d;
       --muted: #6b7280;
@@ -25,18 +30,15 @@
       overflow: hidden;
     }
 
-    /* ===== LOADER ===== */
     #loader {
       position: fixed;
       inset: 0;
-      background: #ffffff;
+      background: #fff;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      z-index: 9999;
       gap: 28px;
-      transition: opacity 0.5s ease;
     }
 
     .loader-brand {
@@ -61,14 +63,12 @@
       font-size: 26px;
       font-weight: 800;
       color: var(--text);
-      letter-spacing: -0.5px;
     }
 
     .loader-name span {
       color: var(--green);
     }
 
-    /* Track bar */
     .track {
       width: 220px;
       height: 4px;
@@ -81,69 +81,48 @@
       height: 100%;
       width: 0%;
       background: linear-gradient(90deg, var(--green), var(--green-light));
-      border-radius: 999px;
-      animation: fillBar 2.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      animation: fillBar 2.2s forwards;
     }
 
     @keyframes fillBar {
-      0%   { width: 0%; }
-      60%  { width: 75%; }
-      90%  { width: 92%; }
+      0% { width: 0%; }
+      60% { width: 75%; }
+      90% { width: 92%; }
       100% { width: 100%; }
     }
 
     .loader-sub {
-      font-size: 13px;
       color: var(--muted);
-      letter-spacing: 0.3px;
-    }
-
-    /* ===== IFRAME ===== */
-    .iframe-container {
-      width: 100%;
-      height: 100vh;
-    }
-
-    iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
+      font-size: 13px;
     }
   </style>
 </head>
+
 <body>
 
-  <!-- Loader -->
-  <div id="loader">
-    <div class="loader-brand">
-      <div class="loader-icon">🛒</div>
-      <div class="loader-name">Ration<span>Kart</span></div>
-    </div>
-    <div class="track">
-      <div class="bar"></div>
-    </div>
-    <div class="loader-sub">Grocery Request Management System</div>
+<div id="loader">
+  <div class="loader-brand">
+    <div class="loader-icon">🛒</div>
+    <div class="loader-name">Ration<span>Kart</span></div>
   </div>
 
-  <!-- App -->
-  <div class="iframe-container">
-    <iframe
-      src="https://script.google.com/macros/s/AKfycbx2JWZmoIKitfcFNrXaJkIWj8vf0FSFB_JvKDrN-klWZTrm5xEq1KK6rJ0KPxo2WG1a/exec"
-      onload="hideLoader()"
-      loading="lazy">
-    </iframe>
+  <div class="track">
+    <div class="bar"></div>
   </div>
 
-  <script>
-    function hideLoader() {
-      const loader = document.getElementById("loader");
-      loader.style.opacity = "0";
-      setTimeout(() => loader.style.display = "none", 500);
-    }
+  <div class="loader-sub">
+    Grocery Request Management System
+  </div>
+</div>
 
-    // Fallback: agar iframe onload fire na kare
-    setTimeout(hideLoader, 8000);
-  </script>
+<script>
+  // Redirect after loader animation
+  setTimeout(() => {
+    window.location.replace(
+      "https://script.google.com/macros/s/AKfycbx2JWZmoIKitfcFNrXaJkIWj8vf0FSFB_JvKDrN-klWZTrm5xEq1KK6rJ0KPxo2WG1a/exec"
+    );
+  }, 2300);
+</script>
+
 </body>
 </html>
